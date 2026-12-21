@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Stock Panel
 
-## Getting Started
+Panel web para gestionar el stock y los pedidos de un comercio. Es el frontend de [Stock API](https://github.com/lujan55/stock-api).
 
-First, run the development server:
+**Demo:** https://stock-panel-lujan.vercel.app — entrá con un clic como **Admin** o **Vendedor** (datos de prueba que se reinician).
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+> La API corre en el plan gratuito de Render: si estuvo inactiva, el primer ingreso tarda ~1 minuto mientras se despierta. La pantalla de login avisa el estado.
+
+## Qué hace
+
+- **Resumen:** ingresos, pedidos y ticket promedio de los últimos 30 días, gráfico de ventas por día, productos más vendidos y alertas de reposición.
+- **Productos:** búsqueda y filtros en la URL, alta y edición (solo admin), ingresos y salidas de stock con motivo, e historial de movimientos de cada producto.
+- **Pedidos:** alta con varios productos y total en vivo, filtros por estado y el flujo pendiente → pagado → enviado (o cancelado, que devuelve el stock).
+- **Roles:** el vendedor opera el día a día; el admin además ve las métricas de ventas y administra el catálogo.
+
+Si dos personas venden el último producto al mismo tiempo, la API rechaza el segundo pedido (`409`) y el formulario marca qué línea falló, sin perder lo que se cargó.
+
+## Cómo está hecho
+
+- **Next.js 16** (App Router) con Cache Components: cada página se prerenderiza como esqueleto estático y los datos llegan por streaming dentro de `<Suspense>`.
+- **Server Actions** para todas las mutaciones, con `useActionState` para errores y estados de carga.
+- **Sesión** en una cookie `httpOnly` con el JWT de la API; el navegador nunca ve el token. `proxy.ts` redirige al login sin sesión y un `401` de la API cierra la sesión.
+- **Tailwind CSS 4**, gráfico en SVG propio (sin librerías de charts).
+- **Vitest** para la lógica pura (parseo de montos en formato argentino, series del gráfico, transiciones de estado).
+
+```
+src/
+  app/
+    login/            login + estado de la API
+    (panel)/          layout con sidebar; resumen, productos y pedidos
+    actions.ts        Server Actions (login, productos, stock, pedidos)
+  lib/
+    api.ts            cliente HTTP de la API (solo servidor)
+    session.ts        cookie de sesión y fetch autenticado
+    format.ts         dinero, fechas y estados
+  proxy.ts            protege las rutas del panel
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Correrlo localmente
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm install
+npm run dev          # usa la API pública de Render
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Para usar una API local ([stock-api](https://github.com/lujan55/stock-api) corre sin base de datos externa):
 
-## Learn More
+```bash
+STOCK_API_URL=http://localhost:3000 npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm test             # tests unitarios
+npm run lint
+npm run build
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Hecho por [Lujan Moyano](https://portfolio-lujan-moyano.vercel.app).
