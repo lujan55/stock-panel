@@ -2,7 +2,7 @@
 
 Panel web para gestionar el stock y los pedidos de un comercio. Es el frontend de [Stock API](https://github.com/lujan55/stock-api).
 
-**Demo:** https://stock-panel-lujan.vercel.app — entrá con un clic como **Admin** o **Vendedor** (datos de prueba que se reinician).
+**Demo:** https://stock-panel-lujan-moyano.vercel.app — entrá con un clic como **Admin** o **Vendedor** (datos de prueba que se reinician).
 
 > La API corre en el plan gratuito de Render: si estuvo inactiva, el primer ingreso tarda ~1 minuto mientras se despierta. La pantalla de login avisa el estado.
 
